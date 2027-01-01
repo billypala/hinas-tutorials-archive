@@ -31,6 +31,8 @@ REPO_SLUG = "billypala/hinas-tutorials-archive"
 RELEASE_TAG = "hinas-202604"
 RELEASE_BASE = f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}"
 RELEASE_PAGE = f"https://github.com/{REPO_SLUG}/releases/tag/{RELEASE_TAG}"
+# 教程正文里指向原站 /download 的链接，统一改指向归档后的下载页
+DOWNLOAD_DOC_URL = f"https://github.com/{REPO_SLUG}/blob/main/docs/download.md"
 
 # (slug, 中文标题, 设备/芯片标签, 原文路径)
 TUTORIALS = [
@@ -274,6 +276,10 @@ def main():
 
         localize_images(content, slug, downloaded, failed)
         preprocess(content)
+        # 教程内的原站 /download 链接 -> 归档后的下载页（docs/download.md）
+        for a in content.find_all("a", href=True):
+            if re.match(r"^https?://(www\.)?ecoo\.top/download/?$", a["href"]):
+                a["href"] = DOWNLOAD_DOC_URL
         body = to_markdown(content)
 
         # 去除正文开头重复的 H1 标题（标题已放入 frontmatter 与正文标题统一保留一份）

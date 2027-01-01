@@ -32,7 +32,7 @@ archived: "2027-01-01"
 ## 下载匹配的固件
 
 - 根据自己盒子的CPU型号和fastboot简称，下载匹配机型的固件包。
-- [作者发布的官方网站下载地址](https://ecoo.top/download)
+- [作者发布的官方网站下载地址](https://github.com/billypala/hinas-tutorials-archive/blob/main/docs/download.md)
 
 ## 刷机技术要领
 

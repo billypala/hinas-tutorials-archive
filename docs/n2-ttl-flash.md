@@ -30,7 +30,7 @@ archived: "2027-01-01"
 ## 下载海纳思系统的固件
 
 - 恩兔的海思芯片机型 reg 名称是 hi3798mv2dmc 。
-- [作者发布的官方网站下载地址](https://ecoo.top/download)
+- [作者发布的官方网站下载地址](https://github.com/billypala/hinas-tutorials-archive/blob/main/docs/download.md)
 
 | 芯片机型 | 刷机类型 | 下载地址 | 系统平台 | 备注 |
 | --- | --- | --- | --- | --- |
