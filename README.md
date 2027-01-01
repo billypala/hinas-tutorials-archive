@@ -68,7 +68,7 @@
 
 - 正文由官网 Docusaurus 页面（v3.9.2）服务端渲染 HTML 经 `markdownify` 转换而来，保留标题层级、表格、代码块、提示块（警告/注意/提示 → 引用块）。
 - 原站 13 张以 `data:image/...;base64` 内嵌的图片已解码为独立文件（`assets/images/inline-<slug>-<n>.<ext>`），其余 95 张原图直接下载。
-- 下载页 `docs/download.md` 中 3 条线路共 39 处 `histb.com` 文件链接已由脚本统一改为 Release 附件地址（`releases/download/hinas-202604/<文件名>`）；`alist.ecoo.top` 网盘分流地址保持原样、未做镜像，是否可用请自行确认。
+- 下载页 `docs/download.md` 中原本 3 条线路共 39 处 `histb.com` 文件链接已由脚本统一改为 Release 附件地址（`releases/download/hinas-202604/<文件名>`）；归档页已按原作者页面去重，仅保留一份 13 行的表格并更名为「最新分流备份 版本 202604」（原 3 条线路完整内容见原始快照 `site-snapshot/download.html`）；`alist.ecoo.top` 网盘分流地址保持原样并备注「里面最新版本为 202602」，是否可用请自行确认。
 - 9 篇教程正文中原本指向原站 `https://ecoo.top/download` 的链接（`ttl-flash.md`、`n2-ttl-flash.md` 各 1 处「作者发布的官方网站下载地址」）已由脚本改为指向归档后的下载页 [`docs/download.md`](docs/download.md)。
 - 9 篇教程正文里指向原站（`ecoo.top`）及旧固件下载站（`node4.histb.com` 等）的链接保留为绝对地址未改动；**旧节点链接可能已失效**，固件请改用上方 Release 备份（同名的 `mv100/mv200/mv300/TTL` 文件均已备份；`rk3229/rk3399sw799/rk3566/cumebox2/s805` 等教程中的专属工具/固件外链不在 202604 合集内，未镜像）。
 - 重新抓取：`pip install beautifulsoup4 markdownify` 后运行 `python scripts/archive.py`。

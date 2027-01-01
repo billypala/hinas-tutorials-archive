@@ -221,15 +221,49 @@ def archive_download_page():
             a["href"] = f"{RELEASE_BASE}/{asset}"
             rewritten += 1
 
+    # ---- 按批注精简归档页结构 ----
+    # 1) 删去重复的「2 HK 线路」「3 北部线路」两个表格段落（h3 及其后全部内容）
+    for h3 in list(content.find_all("h3")):
+        t = h3.get_text(strip=True)
+        if t.startswith("2 ") or t.startswith("3 ") or "HK" in t or "北部" in t:
+            node = h3
+            while node is not None:
+                nxt = node.find_next_sibling()
+                node.decompose()
+                node = nxt
+    # 2) 原「网友捐赠下载节点服务器」小节标题 -> 「最新分流备份 版本 202604」
+    for h2 in content.find_all("h2"):
+        if "网友捐赠下载节点服务器" in h2.get_text():
+            h2.clear()
+            h2.append("最新分流备份 版本 202604")
+    # 3) 删去原节点说明文字与「1.移动线路 100M网速」小标题
+    for p in list(content.find_all("p")):
+        if "以下3个下载节点文件都一致" in p.get_text():
+            p.decompose()
+    for h3 in list(content.find_all("h3")):
+        if "移动线路" in h3.get_text():
+            h3.decompose()
+    # 4) alist 阿里云盘链接下方加 202602 备注
+    for h2 in content.find_all("h2"):
+        if "alist" in h2.get_text().lower():
+            nxt = h2.find_next_sibling()
+            while nxt is not None and nxt.name != "p":
+                nxt = nxt.find_next_sibling()
+            if nxt is not None:
+                note = soup.new_tag("blockquote")
+                note.string = "备注：阿里云盘（alist）里面最新版本为 202602；更新的 202604 版见下方备份。"
+                nxt.insert_after(note)
+            break
+
     body = to_markdown(content)
     notice = (
         "## 归档说明（原页面链接已重指向备份）\n\n"
         "> 海纳思系统官网已停止维护，原「网友捐赠下载节点服务器」（`node4.histb.com` / `node2.histb.com` / `node.histb.com`）"
-        "的文件链接均已失效。本页为原页面备份，下方三个线路表格中的文件下载链接**已统一改指向本仓库 Release 备份**：\n>\n"
+        "的文件链接均已失效。本页为原页面备份，下方表格中的文件下载链接**已统一改指向本仓库 Release 备份**：\n>\n"
         f"> - 固件备份合集：[{RELEASE_TAG}（202604 版，13 个文件，约 5.15 GB）]({RELEASE_PAGE})\n"
         "> - 说明：原官网网盘分流最新只到 202602 版；此备份为网友从捐赠下载节点备份出的**最后最新版 202604**，"
         "适用于海思 hi3798mv100 / mv200 / mv300（含恩兔 N2）TTL 与 USB 刷机包及玩客云 S805 包。\n"
-        "> - 以下三个线路的表格内容相同，链接均已指向同一套备份文件，任选其一下载即可。\n\n"
+        "> - 原页面 3 条线路（移动 / HK / 北部）表格内容相同，归档时去重仅保留一份，并更名为「最新分流备份 版本 202604」。\n\n"
     )
     # 插到一级标题之后
     m = re.search(r"^# .*$", body, flags=re.M)
