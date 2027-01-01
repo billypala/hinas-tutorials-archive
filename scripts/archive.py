@@ -2,8 +2,10 @@
 # -*- coding: utf-8 -*-
 """
 海纳思（HiNAS）机顶盒刷机教程归档脚本
-抓取 ecoo.top 官方文档「机顶盒刷机教程」分类下的 9 篇教程，
-转换为 Markdown 并本地化全部配图，同时保留原始 HTML 快照。
+1) 抓取 ecoo.top 官方文档「机顶盒刷机教程」分类下的 9 篇教程，转换为 Markdown 并本地化配图；
+2) 抓取 /download 固件下载页，并把「网友捐赠下载节点服务器」中已失效的 histb.com 文件链接
+   统一改指向本仓库 GitHub Release（tag: hinas-202604）的固件备份附件；
+同时保留原始 HTML 快照。
 
 用法: python scripts/archive.py
 """
@@ -24,6 +26,11 @@ from markdownify import markdownify as md  # noqa: E402
 
 BASE = "https://ecoo.top"
 CATEGORY_URL = BASE + "/docs/category/%E6%9C%BA%E9%A1%B6%E7%9B%92%E5%88%B7%E6%9C%BA%E6%95%99%E7%A8%8B"
+DOWNLOAD_URL = BASE + "/download"
+REPO_SLUG = "billypala/hinas-tutorials-archive"
+RELEASE_TAG = "hinas-202604"
+RELEASE_BASE = f"https://github.com/{REPO_SLUG}/releases/download/{RELEASE_TAG}"
+RELEASE_PAGE = f"https://github.com/{REPO_SLUG}/releases/tag/{RELEASE_TAG}"
 
 # (slug, 中文标题, 设备/芯片标签, 原文路径)
 TUTORIALS = [
@@ -192,6 +199,54 @@ def to_markdown(content: BeautifulSoup) -> str:
     return text.strip() + "\n"
 
 
+def archive_download_page():
+    """归档 /download 页面：链接改指向 Release 固件备份"""
+    html = fetch(DOWNLOAD_URL)
+    (SNAP_DIR / "download.html").write_text(html, encoding="utf-8")
+    soup = BeautifulSoup(html, "html.parser")
+    content = soup.select_one("article div.theme-doc-markdown") or soup.select_one("article")
+    if content is None:
+        print("download page: FAIL no article")
+        return
+
+    preprocess(content)
+
+    # 失效的 histb.com 下载节点链接 -> 本仓库 Release 备份附件
+    rewritten = 0
+    for a in content.find_all("a", href=True):
+        if "histb.com" in a["href"]:
+            asset = os.path.basename(urlparse(a["href"]).path.split("?")[0])
+            a["href"] = f"{RELEASE_BASE}/{asset}"
+            rewritten += 1
+
+    body = to_markdown(content)
+    notice = (
+        "## 归档说明（原页面链接已重指向备份）\n\n"
+        "> 海纳思系统官网已停止维护，原「网友捐赠下载节点服务器」（`node4.histb.com` / `node2.histb.com` / `node.histb.com`）"
+        "的文件链接均已失效。本页为原页面备份，下方三个线路表格中的文件下载链接**已统一改指向本仓库 Release 备份**：\n>\n"
+        f"> - 固件备份合集：[{RELEASE_TAG}（202604 版，13 个文件，约 5.15 GB）]({RELEASE_PAGE})\n"
+        "> - 说明：原官网网盘分流最新只到 202602 版；此备份为网友从捐赠下载节点备份出的**最后最新版 202604**，"
+        "适用于海思 hi3798mv100 / mv200 / mv300（含恩兔 N2）TTL 与 USB 刷机包及玩客云 S805 包。\n"
+        "> - 以下三个线路的表格内容相同，链接均已指向同一套备份文件，任选其一下载即可。\n\n"
+    )
+    # 插到一级标题之后
+    m = re.search(r"^# .*$", body, flags=re.M)
+    if m:
+        body = body[: m.end()] + "\n\n" + notice + body[m.end():].lstrip("\n")
+    else:
+        body = notice + body
+
+    front = (
+        "---\n"
+        "title: \"系统固件下载\"\n"
+        f"source: \"{DOWNLOAD_URL}\"\n"
+        f"archived: \"{time.strftime('%Y-%m-%d')}\"\n"
+        "---\n\n"
+    )
+    (DOCS_DIR / "download.md").write_text(front + body, encoding="utf-8")
+    print(f"download page OK -> docs/download.md ({len(body)} chars), rewritten histb links: {rewritten}")
+
+
 def main():
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     IMG_DIR.mkdir(parents=True, exist_ok=True)
@@ -235,6 +290,8 @@ def main():
         (DOCS_DIR / f"{slug}.md").write_text(front + body, encoding="utf-8")
         report.append((idx, slug, page_title, len(body)))
         print(f"[{idx}/9] OK {slug} -> docs/{slug}.md  ({len(body)} chars)  title={page_title}")
+
+    archive_download_page()
 
     print(f"\nimages downloaded: {len(downloaded)}, failed: {len(failed)}")
     for f in failed:
